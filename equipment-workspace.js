@@ -11,7 +11,8 @@
   const catalog = () => window.ancalEquipment;
   const sectors = [
     ['laboratory', '01 Laboratório'], ['maintenance', '02 Manutenção'],
-    ['packing', '03 Aguardando embalagem e conferência'], ['ready', '04 Pronto para coleta']
+    ['packing', '03 Conferência e Preparação'], ['billing', '04 Pronto para Faturamento'],
+    ['ready', '05 Pronto para Coleta']
   ];
   const views = [['catalog', 'Nenhum — todos os cadastrados'], ['all_sectors', 'Todos por setor'], ...sectors];
   const rangeLibrary = [

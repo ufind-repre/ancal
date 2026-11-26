@@ -48,7 +48,7 @@
   const h = value => escapeHtml(value);
   const documentLabel = value => window.ancalIdentity?.label(value) || 'CPF/CNPJ';
   const openService = record => typeof isOpenServiceOrder === 'function' ? isOpenServiceOrder(record) : record.type !== 'done';
-  const sectorNames = { laboratory:'Laboratório', maintenance:'Manutenção', packing:'Embalagem e conferência final', ready:'Pronto para coleta', finalized:'Finalizada' };
+  const sectorNames = { laboratory:'Laboratório', maintenance:'Manutenção', packing:'Conferência e Preparação', billing:'Pronto para Faturamento', ready:'Pronto para Coleta', finalized:'Finalizada' };
   const operationalSectors = record => !['cancelled','canceled'].includes(record.type) && !/cancelad/i.test(record.status || '') && window.ancalOrders?.get(record.id) ? window.ancalOrders.getSectors(record.id,record.cnpj) : [];
   const serviceStatus = record => operationalSectors(record).map(sector => sectorNames[sector]).filter(Boolean).join(' · ') || record.status;
   const servicePill = record => pill(record.type, serviceStatus(record));
@@ -246,11 +246,11 @@
   function progress(record) {
     const sectors = operationalSectors(record);
     if (sectors.length) {
-      const ranks = {laboratory:1,maintenance:1,packing:2,ready:3,finalized:4};
+      const ranks = {laboratory:1,maintenance:1,packing:2,billing:3,ready:4,finalized:5};
       const stage = Math.min(...sectors.map(sector => ranks[sector] ?? 0));
       const execution = serviceKind(record) === 'Manutenção' ? 'Manutenção' : 'Laboratório';
-      const labels = [['Recebimento','Entrada registrada'],[execution,'Execução do serviço'],['Conferência','Embalagem e vistoria final'],['Coleta','Pronto para devolução'],['Finalizada','Material devolvido ou enviado']];
-      return '<ol class="client-progress client-operational-progress" aria-label="Etapas do serviço">'+labels.map(([title,note],index)=>{const complete=index<stage || stage===4;return '<li class="'+(complete?'complete':index===stage?'current':'')+'"><span class="step-dot">'+(complete?'✓':index+1)+'</span><strong>'+title+'</strong><small>'+note+'</small><small>'+(complete?'Concluído':index===stage?'Etapa atual':'Pendente')+'</small></li>';}).join('')+'</ol>';
+      const labels = [['Recebimento','Entrada registrada'],[execution,'Execução do serviço'],['Conferência','Conferência e preparação'],['Faturamento','Pronto para faturamento'],['Coleta','Pronto para devolução'],['Finalizada','Material devolvido ou enviado']];
+      return '<ol class="client-progress client-operational-progress" aria-label="Etapas do serviço">'+labels.map(([title,note],index)=>{const complete=index<stage || stage===labels.length-1;return '<li class="'+(complete?'complete':index===stage?'current':'')+'"><span class="step-dot">'+(complete?'✓':index+1)+'</span><strong>'+title+'</strong><small>'+note+'</small><small>'+(complete?'Concluído':index===stage?'Etapa atual':'Pendente')+'</small></li>';}).join('')+'</ol>';
     }
     const stage = { wait: 0, progress: 1, review: 2, done: 3 }[record.type] ?? 0;
     const signedCount = window.ancalCertificates?.forOrder(record.id, record.cnpj).filter(certificate => certificate.status === 'signed').length || 0;
